@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FriendShare — Share Smarter</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='LOGO.png') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="landing-body">
+
+  <!-- Ambient background -->
+  <div class="bg-grid"></div>
+  <div class="bg-glow glow-1"></div>
+  <div class="bg-glow glow-2"></div>
+  <div class="bg-glow glow-3"></div>
+
+  <!-- Navbar -->
+  <nav class="landing-nav">
+    <div class="nav-logo">
+      <img src="{{ url_for('static', filename='LOGO.png') }}" alt="FriendShare" class="logo-image" />
+      <span class="logo-text">FriendShare</span>
+    </div>
+    <div class="nav-links">
+      <a href="#features" class="nav-link">Features</a>
+      <button class="theme-toggle" onclick="toggleTheme()">
+        <span class="theme-toggle-icon">🌙</span>
+        <span class="theme-toggle-text">Dark</span>
+      </button>
+      <a href="#" class="nav-link" id="navLoginBtn">Sign In</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      Private circles. Zero noise.
+    </div>
+    <h1 class="hero-title">
+      Share files only with<br/>
+      <span class="gradient-text">people you trust</span>
+    </h1>
+    <p class="hero-subtitle">
+      FriendShare is a secure document sharing platform for study groups and friend circles — with smart conversion tools built right in.
+    </p>
+    <div class="hero-cta">
+      <button class="btn-primary" id="heroRegisterBtn">Get Started Free</button>
+      <button class="btn-ghost" id="heroLoginBtn">I have an account</button>
+    </div>
+
+    <!-- Feature pills -->
+    <div class="hero-pills">
+      <span class="pill">🔒 Encrypted Circles</span>
+      <span class="pill">📚 BTW Study Rooms</span>
+      <span class="pill">⚡ File Converter</span>
+      <span class="pill">👥 Friend Network</span>
+    </div>
+  </section>
+
+  <!-- Features section -->
+  <section class="features" id="features">
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">⬡</div>
+        <h3>Vault Circles</h3>
+        <p>Create encrypted vaults to share documents exclusively with your trusted friend group.</p>
+      </div>
+      <div class="feature-card feature-card--accent">
+        <div class="feature-icon">📖</div>
+        <h3>BTW Study Rooms</h3>
+        <p>Specialized rooms for students with auto-organized subject folders — Physics, Chemistry, Maths and more.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔄</div>
+        <h3>File Converter</h3>
+        <p>Convert between PDF, DOCX, TXT, Markdown, CSV, and image formats instantly — no third parties.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📈</div>
+        <h3>Week Highlights</h3>
+        <p>See what documents are trending in your circles this week at a glance.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── AUTH MODAL ─────────────────────────────────────────────────────── -->
+  <div class="modal-overlay" id="authModal">
+    <div class="auth-modal glass-card">
+      <button class="modal-close" id="authClose">✕</button>
+
+      <!-- TABS -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">Sign In</button>
+        <button class="auth-tab" data-tab="register">Register</button>
+      </div>
+
+      <!-- LOGIN PANEL -->
+      <div class="auth-panel active" id="panel-login">
+        <!-- Step 1: Email -->
+        <div class="auth-step active" id="login-step1">
+          <div class="auth-header">
+            <span class="auth-icon">⬡</span>
+            <h2>Welcome back</h2>
+            <p>Enter your email to receive an OTP</p>
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="loginEmail" class="form-input" placeholder="you@example.com" autocomplete="email" />
+          </div>
+          <div class="form-msg" id="loginMsg"></div>
+          <button class="btn-primary full" id="sendOtpBtn">Send OTP →</button>
+        </div>
+
+        <!-- Step 2: OTP -->
+        <div class="auth-step" id="login-step2">
+          <div class="auth-header">
+            <span class="auth-icon">🔐</span>
+            <h2>Check your inbox</h2>
+            <p>Enter the 4-digit code sent to <strong id="otpEmailDisplay"></strong></p>
+          </div>
+          <div class="otp-container">
+            <input type="text" class="otp-input" maxlength="1" data-index="0" />
+            <input type="text" class="otp-input" maxlength="1" data-index="1" />
+            <input type="text" class="otp-input" maxlength="1" data-index="2" />
+            <input type="text" class="otp-input" maxlength="1" data-index="3" />
+          </div>
+          <div class="form-msg" id="otpMsg"></div>
+          <button class="btn-primary full" id="verifyOtpBtn">Verify & Sign In →</button>
+          <button class="btn-ghost full mt-sm" id="backToEmail">← Use different email</button>
+        </div>
+      </div>
+
+      <!-- REGISTER PANEL -->
+      <div class="auth-panel" id="panel-register">
+        <div class="auth-step active" id="reg-step1">
+          <div class="auth-header">
+            <span class="auth-icon">✨</span>
+            <h2>Create account</h2>
+            <p>Join the private sharing network</p>
+          </div>
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="regName" class="form-input" placeholder="Alex Rivera" autocomplete="name" />
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="regEmail" class="form-input" placeholder="you@example.com" autocomplete="email" />
+          </div>
+          <div class="form-msg" id="regMsg"></div>
+          <button class="btn-primary full" id="regSendOtpBtn">Send Verification OTP →</button>
+        </div>
+
+        <!-- Reg OTP step -->
+        <div class="auth-step" id="reg-step2">
+          <div class="auth-header">
+            <span class="auth-icon">🔐</span>
+            <h2>Verify your email</h2>
+            <p>Enter the 4-digit code sent to <strong id="regOtpEmailDisplay"></strong></p>
+          </div>
+          <div class="otp-container">
+            <input type="text" class="otp-input reg-otp" maxlength="1" data-index="0" />
+            <input type="text" class="otp-input reg-otp" maxlength="1" data-index="1" />
+            <input type="text" class="otp-input reg-otp" maxlength="1" data-index="2" />
+            <input type="text" class="otp-input reg-otp" maxlength="1" data-index="3" />
+          </div>
+          <div class="form-msg" id="regOtpMsg"></div>
+          <button class="btn-primary full" id="verifyRegOtpBtn">Create Account →</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/index.js') }}"></script>
+</body>
+</html>

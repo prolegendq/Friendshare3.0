@@ -1,0 +1,51 @@
+# Git
+.git
+.gitignore
+
+# Qwen
+.qwen
+.qwenignore
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+*~
+
+# Python
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+env
+venv
+env/
+venv/
+ENV/
+
+# Environment variables
+.env
+.env.local
+
+# Database (will be created automatically)
+*.db
+
+# Uploaded files (will be mounted as volume)
+files/static/uploads/*
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Documentation
+README.md

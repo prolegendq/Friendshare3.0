@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FriendShare — Dashboard</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='LOGO.png') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="dashboard-body">
+
+  <div class="bg-grid"></div>
+  <div class="bg-glow glow-dash-1"></div>
+
+  <!-- ═══ TOP BAR ═══════════════════════════════════════════════════════════ -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="sidebar-logo">
+        <img src="{{ url_for('static', filename='LOGO.png') }}" alt="FriendShare" class="logo-image" />
+        <span class="logo-text">FriendShare</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="topbar-btn gh-btn" id="ghBtn">
+        <span class="gh-icon">GH</span>
+        <span>Guide Hub</span>
+      </button>
+      <button class="topbar-btn friends-btn" id="friendsBtn">
+        <span>👥</span>
+        <span>Friends</span>
+        <span class="friends-badge" id="friendsBadge">0</span>
+      </button>
+      <button class="theme-toggle" onclick="toggleTheme()">
+        <span class="theme-toggle-icon">🌙</span>
+        <span class="theme-toggle-text">Dark</span>
+      </button>
+      <div class="user-chip" id="userChip">
+        <div class="user-avatar" id="userAvatar">--</div>
+        <span class="user-name" id="userName">Loading...</span>
+        <span class="user-chevron">▾</span>
+        <div class="user-dropdown" id="userDropdown">
+          <button class="dropdown-item" id="navProfile">⚙️ Profile</button>
+          <button class="dropdown-item logout-item" id="logoutBtn">← Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══ LAYOUT ════════════════════════════════════════════════════════════ -->
+  <div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-section="home">
+          <span class="nav-icon">⊞</span>
+          <span>Home</span>
+        </button>
+        <button class="nav-item" data-section="create" id="sideCreateCircle">
+          <span class="nav-icon">＋</span>
+          <span>Create Circle</span>
+        </button>
+        <button class="nav-item" data-section="join" id="sideJoinCircle">
+          <span class="nav-icon">⤵</span>
+          <span>Join Circle</span>
+        </button>
+        <div class="nav-divider"></div>
+        <button class="nav-item" data-section="highlights">
+          <span class="nav-icon">🔥</span>
+          <span>Week Highlights</span>
+        </button>
+        <button class="nav-item" data-section="converter">
+          <span class="nav-icon">⇄</span>
+          <span>Converter</span>
+        </button>
+        <div class="nav-divider"></div>
+        <button class="nav-item" data-section="profile">
+          <span class="nav-icon">◉</span>
+          <span>Profile</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- ── HOME SECTION ──────────────────────────────────────────────── -->
+      <section class="content-section active" id="section-home">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Your Circles</h1>
+            <p class="section-sub">Private spaces for sharing and collaboration</p>
+          </div>
+          <button class="btn-primary sm" id="homeCreateBtn">＋ New Circle</button>
+        </div>
+        <div class="circles-grid" id="circlesGrid">
+          <div class="circles-loading">
+            <div class="spinner"></div>
+            <span>Loading circles…</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── HIGHLIGHTS SECTION ─────────────────────────────────────────── -->
+      <section class="content-section" id="section-highlights">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">🔥 Week Highlights</h1>
+            <p class="section-sub">Most-read files across your circles this week</p>
+          </div>
+        </div>
+        <div class="highlights-list" id="highlightsList">
+          <div class="circles-loading"><div class="spinner"></div></div>
+        </div>
+      </section>
+
+      <!-- ── CONVERTER SECTION ──────────────────────────────────────────── -->
+      <section class="content-section" id="section-converter">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">⇄ File Converter</h1>
+            <p class="section-sub">Convert files between formats — runs entirely on the server</p>
+          </div>
+        </div>
+        <div class="converter-card">
+          <div class="converter-dropzone" id="converterDropzone">
+            <div class="dropzone-icon">📂</div>
+            <div class="dropzone-text">
+              <span class="dropzone-main">Drop file here or click to browse</span>
+              <span class="dropzone-sub">PDF · DOCX · TXT · MD · CSV · PNG · JPG · GIF · BMP · WEBP</span>
+            </div>
+            <input type="file" id="converterFileInput" class="file-input-hidden" />
+          </div>
+
+          <div class="converter-selected" id="converterSelected" style="display:none">
+            <div class="selected-file-info">
+              <span class="selected-icon" id="selectedIcon">📄</span>
+              <div class="selected-details">
+                <span class="selected-name" id="selectedName">—</span>
+                <span class="selected-size" id="selectedSize">—</span>
+              </div>
+              <button class="btn-icon-clear" id="clearFileBtn">✕</button>
+            </div>
+          </div>
+
+          <div class="converter-controls" id="converterControls" style="display:none">
+            <div class="convert-arrow">→</div>
+            <div class="format-selector">
+              <label class="form-label">Convert to</label>
+              <select id="targetFormatSelect" class="form-select">
+                <option value="">Select target format…</option>
+              </select>
+            </div>
+            <button class="btn-primary" id="convertBtn" disabled>Convert & Download</button>
+          </div>
+
+          <div class="converter-progress" id="converterProgress" style="display:none">
+            <div class="progress-bar-wrap">
+              <div class="progress-bar-inner" id="progressBar"></div>
+            </div>
+            <span id="progressLabel">Converting…</span>
+          </div>
+
+          <div class="supported-formats-grid">
+            <div class="sf-group">
+              <span class="sf-label">Images</span>
+              <div class="sf-tags">
+                <span class="sf-tag">PNG</span><span class="sf-tag">JPG</span>
+                <span class="sf-tag">GIF</span><span class="sf-tag">BMP</span><span class="sf-tag">WEBP</span>
+              </div>
+            <div class="sf-group">
+              <span class="sf-label">Documents</span>
+              <div class="sf-tags">
+                <span class="sf-tag">PDF</span><span class="sf-tag">DOCX</span>
+                <span class="sf-tag">TXT</span><span class="sf-tag">MD</span><span class="sf-tag">CSV</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── PROFILE SECTION ────────────────────────────────────────────── -->
+      <section class="content-section" id="section-profile">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Profile</h1>
+            <p class="section-sub">Your FriendShare account settings</p>
+          </div>
+        </div>
+        <div class="profile-card">
+          <div class="profile-avatar-lg" id="profileAvatarLg">--</div>
+          <div class="profile-info">
+            <h2 id="profileName">—</h2>
+            <p id="profileEmail" class="profile-email">—</p>
+            <div class="profile-stats">
+              <div class="pstat"><span class="pstat-val" id="statsCircles">—</span><span class="pstat-label">Circles</span></div>
+              <div class="pstat"><span class="pstat-val" id="statsFriends">—</span><span class="pstat-label">Friends</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── CIRCLE DETAIL VIEW ─────────────────────────────────────────── -->
+      <section class="content-section" id="section-circle-detail">
+        <div class="section-header">
+          <button class="btn-back" id="backToHome">← Back</button>
+          <div>
+            <h1 class="section-title" id="circleDetailName">Circle</h1>
+            <p class="section-sub" id="circleDetailDesc">—</p>
+          </div>
+          <div class="circle-detail-meta">
+            <span class="meta-chip" id="circleDetailType">Vault</span>
+            <span class="meta-chip invite-chip" id="circleDetailCode" title="Click to copy">🔑 —</span>
+            <button class="btn-leave-circle" id="leaveCircleBtn" title="Leave this circle">
+              <span>🚪</span>
+              <span>Leave Circle</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Vault view -->
+        <div id="vaultView">
+          <div class="vault-header">
+            <div class="vault-actions">
+              <button class="btn-upload" id="vaultUploadBtn">
+                <span class="upload-icon">⬆</span>
+                <span>Upload File</span>
+              </button>
+              <button class="btn-create-locker" id="vaultCreateLockerBtn">
+                <span class="locker-icon">🔐</span>
+                <span>Create Locker</span>
+              </button>
+            </div>
+          </div>
+          <div class="lockers-section" id="vaultLockers">
+            <!-- Lockers will be rendered here -->
+          </div>
+          <div class="vault-files" id="vaultFiles">
+            <div class="empty-state">
+              <span>📭</span>
+              <p>No files yet in this vault</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- BTW Room view -->
+        <div id="btwView" style="display:none">
+          <div class="btw-header">
+            <div class="btw-actions">
+              <button class="btn-upload" id="btwUploadBtn">
+                <span class="upload-icon">⬆</span>
+                <span>Upload File</span>
+              </button>
+              <button class="btn-create-locker" id="btwCreateLockerBtn">
+                <span class="locker-icon">🔐</span>
+                <span>Create Locker</span>
+              </button>
+            </div>
+          </div>
+          <div class="lockers-section" id="btwLockers">
+            <!-- Lockers will be rendered here -->
+          </div>
+          <div class="btw-subjects" id="btwSubjects"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ═══ MODALS ════════════════════════════════════════════════════════════ -->
+
+  <!-- Guide Hub Modal -->
+  <div class="modal-overlay" id="ghModal">
+    <div class="modal-dialog glass-card wide">
+      <button class="modal-close" id="ghClose">✕</button>
+      <h2 class="modal-title">⬡ Guide Hub</h2>
+      <p class="modal-sub">Everything you need to know about FriendShare</p>
+      <div class="gh-grid">
+        <div class="gh-item">
+          <span class="gh-num">01</span>
+          <h4>Creating a Circle</h4>
+          <p>Click <strong>Create Circle</strong> in the sidebar. Choose Vault for general sharing or BTW Room for academic content with subject folders.</p>
+        </div>
+        <div class="gh-item">
+          <span class="gh-num">02</span>
+          <h4>Joining a Circle</h4>
+          <p>Use <strong>Join Circle</strong> and enter the invite code shared by the circle owner. Try <code>JEE24-BTW</code> to join the demo room.</p>
+        </div>
+        <div class="gh-item">
+          <span class="gh-num">03</span>
+          <h4>BTW Study Rooms</h4>
+          <p>Inside a BTW room you'll see subject-organized folders. Files are sorted by Physics, Chemistry, Maths etc. automatically.</p>
+        </div>
+        <div class="gh-item">
+          <span class="gh-num">04</span>
+          <h4>Friends Network</h4>
+          <p>Click the Friends button in the top bar to add friends by email. Friends can be invited directly to your circles.</p>
+        </div>
+        <div class="gh-item">
+          <span class="gh-num">05</span>
+          <h4>File Converter</h4>
+          <p>Navigate to <strong>Converter</strong> in the sidebar. Upload any file and select a target format — PDF, DOCX, TXT, images and more.</p>
+        </div>
+        <div class="gh-item">
+          <span class="gh-num">06</span>
+          <h4>Week Highlights</h4>
+          <p>The <strong>Week Highlights</strong> section shows the most-read documents across all your circles in the past 7 days.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Friends Panel -->
+  <div class="modal-overlay" id="friendsModal">
+    <div class="modal-dialog glass-card narrow slide-from-right">
+      <button class="modal-close" id="friendsClose">✕</button>
+      <h2 class="modal-title">👥 Friends</h2>
+      
+      <!-- Friend Requests Section -->
+      <div class="friend-requests-section" id="friendRequestsSection" style="display:none">
+        <h3 class="requests-title">📨 Friend Requests <span class="requests-badge" id="requestsBadge">0</span></h3>
+        <div class="friend-requests-list" id="friendRequestsList">
+          <!-- Requests will be rendered here -->
+        </div>
+      </div>
+      
+      <!-- Add Friend Section -->
+      <div class="add-friend-row">
+        <input type="email" id="addFriendInput" class="form-input" placeholder="friend@example.com" />
+        <button class="btn-primary sm" id="addFriendBtn">Add</button>
+      </div>
+      <div class="form-msg" id="friendMsg"></div>
+      
+      <!-- Friends List -->
+      <h3 class="friends-list-title">Your Friends</h3>
+      <div class="friends-list" id="friendsList">
+        <div class="circles-loading"><div class="spinner"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Circle Modal -->
+  <div class="modal-overlay" id="createCircleModal">
+    <div class="modal-dialog glass-card">
+      <button class="modal-close" id="createCircleClose">✕</button>
+      <h2 class="modal-title">＋ Create Circle</h2>
+      <div class="form-group">
+        <label>Circle Name</label>
+        <input type="text" id="newCircleName" class="form-input" placeholder="My Study Group" />
+      </div>
+      <div class="form-group">
+        <label>Description (optional)</label>
+        <input type="text" id="newCircleDesc" class="form-input" placeholder="What's this circle for?" />
+      </div>
+      <div class="form-group">
+        <label>Circle Type</label>
+        <div class="type-selector">
+          <label class="type-option active" data-type="vault">
+            <input type="radio" name="circleType" value="vault" checked />
+            <span class="type-icon">🔒</span>
+            <span class="type-name">Vault</span>
+            <span class="type-desc">Standard secure sharing</span>
+          </label>
+          <label class="type-option" data-type="btw">
+            <input type="radio" name="circleType" value="btw" />
+            <span class="type-icon">📚</span>
+            <span class="type-name">BTW Room</span>
+            <span class="type-desc">Student subject folders</span>
+          </label>
+        </div>
+      </div>
+      <div class="form-msg" id="createCircleMsg"></div>
+      <button class="btn-primary full" id="createCircleSubmit">Create Circle</button>
+    </div>
+  </div>
+
+  <!-- Join Circle Modal -->
+  <div class="modal-overlay" id="joinCircleModal">
+    <div class="modal-dialog glass-card narrow">
+      <button class="modal-close" id="joinCircleClose">✕</button>
+      <h2 class="modal-title">⤵ Join a Circle</h2>
+      <p class="modal-sub">Enter the invite code shared with you</p>
+      <div class="form-group">
+        <label>Invite Code</label>
+        <input type="text" id="joinCodeInput" class="form-input code-input" placeholder="XXXX-XXX" autocomplete="off" />
+      </div>
+      <div class="demo-codes">
+        <span class="demo-label">Try demo codes:</span>
+        <code class="demo-code" onclick="document.getElementById('joinCodeInput').value=this.textContent">CSSTD-X91</code>
+        <code class="demo-code" onclick="document.getElementById('joinCodeInput').value=this.textContent">JEE24-BTW</code>
+        <code class="demo-code" onclick="document.getElementById('joinCodeInput').value=this.textContent">DSGN-K44</code>
+      </div>
+      <div class="form-msg" id="joinCircleMsg"></div>
+      <button class="btn-primary full" id="joinCircleSubmit">Join Circle</button>
+    </div>
+  </div>
+
+  <!-- Upload File Modal -->
+  <div class="modal-overlay" id="uploadModal">
+    <div class="modal-dialog glass-card">
+      <button class="modal-close" id="uploadClose">✕</button>
+      <h2 class="modal-title">⬆ Upload File</h2>
+      <p class="modal-sub" id="uploadModalSub">Upload to vault</p>
+      
+      <div class="upload-dropzone" id="uploadDropzone">
+        <div class="upload-dropzone-icon">📁</div>
+        <div class="upload-dropzone-text">
+          <span class="upload-dropzone-main">Drop file here or click to browse</span>
+          <span class="upload-dropzone-sub">PDF · DOCX · TXT · MD · CSV · PNG · JPG · GIF · BMP · WEBP</span>
+        </div>
+        <input type="file" id="uploadFileInput" class="file-input-hidden" />
+      </div>
+
+      <div class="upload-selected" id="uploadSelected" style="display:none">
+        <div class="selected-file-info">
+          <span class="selected-icon" id="uploadSelectedIcon">📄</span>
+          <div class="selected-details">
+            <span class="selected-name" id="uploadSelectedName">—</span>
+            <span class="selected-size" id="uploadSelectedSize">—</span>
+          </div>
+          <button class="btn-icon-clear" id="uploadClearBtn">✕</button>
+        </div>
+      </div>
+
+      <!-- BTW classification options -->
+      <div class="upload-classification" id="uploadClassification" style="display:none">
+        <div class="classification-options">
+          <label class="classification-option active" data-mode="auto">
+            <input type="radio" name="classifyMode" value="auto" checked />
+            <span class="classify-icon">🤖</span>
+            <span class="classify-name">Auto Classify</span>
+            <span class="classify-desc">AI sorts by subject</span>
+          </label>
+          <label class="classification-option" data-mode="manual">
+            <input type="radio" name="classifyMode" value="manual" />
+            <span class="classify-icon">📂</span>
+            <span class="classify-name">Choose Subject</span>
+            <span class="classify-desc">Pick folder manually</span>
+          </label>
+        </div>
+
+        <div class="subject-selector" id="subjectSelector" style="display:none">
+          <label class="form-label">Select Subject</label>
+          <select id="subjectSelect" class="form-select">
+            <option value="Physics">⚛️ Physics</option>
+            <option value="Chemistry">🧪 Chemistry</option>
+            <option value="Mathematics">📐 Mathematics</option>
+            <option value="Biology">🧬 Biology</option>
+            <option value="Computer Science">💻 Computer Science</option>
+            <option value="English">📝 English</option>
+            <option value="History">🏛️ History</option>
+            <option value="Physical Education">🏃 Physical Education</option>
+            <option value="General">📁 General</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-msg" id="uploadMsg"></div>
+      <button class="btn-primary full" id="uploadSubmit" disabled>Upload File</button>
+    </div>
+  </div>
+
+  <!-- Create Locker Modal -->
+  <div class="modal-overlay" id="createLockerModal">
+    <div class="modal-dialog glass-card">
+      <button class="modal-close" id="createLockerClose">✕</button>
+      <h2 class="modal-title">🔐 Create Locker</h2>
+      <p class="modal-sub">Organize files in a markdown folder</p>
+      
+      <div class="form-group">
+        <label>Locker Name</label>
+        <input type="text" id="newLockerName" class="form-input" placeholder="My Notes" />
+      </div>
+      <div class="form-group">
+        <label>Description (optional)</label>
+        <input type="text" id="newLockerDesc" class="form-input" placeholder="What's this locker for?" />
+      </div>
+      <div class="form-group" id="lockerSubjectGroup" style="display:none">
+        <label>Subject</label>
+        <select id="lockerSubjectSelect" class="form-select">
+          <option value="Physics">⚛️ Physics</option>
+          <option value="Chemistry">🧪 Chemistry</option>
+          <option value="Mathematics">📐 Mathematics</option>
+          <option value="Biology">🧬 Biology</option>
+          <option value="Computer Science">💻 Computer Science</option>
+          <option value="English">📝 English</option>
+          <option value="History">🏛️ History</option>
+          <option value="Physical Education">🏃 Physical Education</option>
+          <option value="General">📁 General</option>
+        </select>
+      </div>
+      <div class="form-msg" id="createLockerMsg"></div>
+      <button class="btn-primary full" id="createLockerSubmit">Create Locker</button>
+    </div>
+  </div>
+
+  <!-- Locker View Modal -->
+  <div class="modal-overlay" id="lockerViewModal">
+    <div class="modal-dialog glass-card wide">
+      <button class="modal-close" id="lockerViewClose">✕</button>
+      <div class="locker-view-header">
+        <div>
+          <h2 class="modal-title" id="lockerViewName">Locker</h2>
+          <p class="modal-sub" id="lockerViewDesc">—</p>
+        </div>
+        <div class="locker-view-actions">
+          <button class="btn-upload" id="lockerUploadBtn">
+            <span class="upload-icon">⬆</span>
+            <span>Upload File</span>
+          </button>
+          <button class="btn-delete-locker" id="lockerDeleteBtn" title="Delete locker">
+            <span>🗑️</span>
+          </button>
+        </div>
+      </div>
+      <div class="locker-files" id="lockerFiles">
+        <div class="empty-state">
+          <span>📭</span>
+          <p>No files in this locker yet</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

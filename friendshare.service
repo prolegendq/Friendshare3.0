@@ -1,0 +1,25 @@
+[Unit]
+Description=FriendShare Application
+After=network.target
+
+[Service]
+Type=notify
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/friendshare
+Environment="PATH=/var/www/friendshare/venv/bin"
+ExecStart=/var/www/friendshare/venv/bin/gunicorn --workers 4 --threads 2 --bind 0.0.0.0:5000 app:app
+Restart=always
+RestartSec=10
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=friendshare
+
+[Install]
+WantedBy=multi-user.target
